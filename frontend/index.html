@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔴 Connect 4 - Proyecto Final</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <meta name="description" content="Juego Connect 4 online - Proyecto Final SC-701">
+    <meta name="author" content="Estudiantes SC-701">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">🔴 Connect 4</h1>
+            <nav class="nav">
+                <button class="nav-btn active" data-section="game">Jugar</button>
+                <button class="nav-btn" data-section="players">Jugadores</button>
+                <button class="nav-btn" data-section="load-game">Cargar Partida</button>
+                <button class="nav-btn" data-section="history">Historial</button>
+                <button class="nav-btn" data-section="ranking">Escalafón</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <section id="game-section" class="section active">
+                <div class="game-header">
+                    <h2>Crear Nueva Partida</h2>
+                    <div class="game-controls">
+                        <button id="new-game-btn" class="btn btn-primary">Nueva Partida</button>
+                    </div>
+                </div>
+
+                <div id="new-game-form" class="form-container">
+                    <form id="create-game-form">
+                        <div class="form-group">
+                            <label for="player1-select">Jugador #1:</label>
+                            <select id="player1-select" required>
+                                <option value="">Seleccionar jugador...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="player2-select">Jugador #2:</label>
+                            <select id="player2-select" required>
+                                <option value="">Seleccionar jugador...</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Crear Partida</button>
+                            <button type="button" id="quick-game-btn" class="btn btn-secondary">Partida Rápida</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="game-info" class="game-info" style="display: none;">
+                    <div class="players-info">
+                        <div class="player-card player1">
+                            <span class="player-piece">●</span>
+                            <span class="player-name" id="player1-name">Jugador #1</span>
+                        </div>
+                        <div class="vs">VS</div>
+                        <div class="player-card player2">
+                            <span class="player-piece">○</span>
+                            <span class="player-name" id="player2-name">Jugador #2</span>
+                        </div>
+                    </div>
+                    <div class="game-status">
+                        <div id="current-turn" class="turn-indicator">
+                            <span id="turn-text">Turno de: <strong id="current-player">Jugador #1</strong></span>
+                        </div>
+                        <div id="game-result" class="game-result" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div id="game-board" class="game-board" style="display: none;">
+                    <div class="board-container">
+                        <div class="column-indicators">
+                            <button class="column-btn" data-column="A">A</button>
+                            <button class="column-btn" data-column="B">B</button>
+                            <button class="column-btn" data-column="C">C</button>
+                            <button class="column-btn" data-column="D">D</button>
+                            <button class="column-btn" data-column="E">E</button>
+                            <button class="column-btn" data-column="F">F</button>
+                            <button class="column-btn" data-column="G">G</button>
+                        </div>
+                        <div id="board" class="board"></div>
+                    </div>
+                </div>
+
+                <div id="game-actions" class="game-actions" style="display: none;">
+                    <button id="forfeit-btn" class="btn btn-danger">Abandonar</button>
+                    <button id="rematch-btn" class="btn btn-primary" style="display: none;">Revancha</button>
+                </div>
+            </section>
+
+            <section id="players-section" class="section">
+                <div class="section-header">
+                    <h2>Gestión de Jugadores</h2>
+                    <button id="add-player-btn" class="btn btn-primary">Agregar Jugador</button>
+                </div>
+
+                <div id="add-player-form" class="form-container" style="display: none;">
+                    <form id="create-player-form">
+                        <div class="form-group">
+                            <label for="player-identification">Identificación (número):</label>
+                            <input type="number" id="player-identification" required min="1" 
+                                   placeholder="Ingresa la identificación (ej: 123456789)">
+                        </div>
+                        <div class="form-group">
+                            <label for="player-name">Nombre del jugador:</label>
+                            <input type="text" id="player-name" required maxlength="50" 
+                                   placeholder="Ingresa el nombre del jugador">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Crear Jugador</button>
+                            <button type="button" id="cancel-player-btn" class="btn btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="players-list" class="players-grid"></div>
+            </section>
+
+            <section id="load-game-section" class="section">
+                <div class="section-header">
+                    <h2>Cargar Partida Existente</h2>
+                    <button id="refresh-games-btn" class="btn btn-secondary">Actualizar Lista</button>
+                </div>
+                <div id="games-list" class="games-list"></div>
+            </section>
+
+            <section id="history-section" class="section">
+                <div class="section-header">
+                    <h2>Historial de Juegos</h2>
+                    <div class="filters">
+                        <select id="history-filter">
+                            <option value="all">Todos los juegos</option>
+                            <option value="finished">Juegos terminados</option>
+                            <option value="draw">Empates</option>
+                        </select>
+                        <button id="refresh-history-btn" class="btn btn-secondary">Actualizar</button>
+                    </div>
+                </div>
+                <div id="history-list" class="history-list"></div>
+            </section>
+
+            <section id="ranking-section" class="section">
+                <div class="section-header">
+                    <h2>Escalafón de Jugadores</h2>
+                    <button id="refresh-ranking-btn" class="btn btn-secondary">Actualizar</button>
+                </div>
+                <div id="ranking-table" class="ranking-table"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Connect 4 Game - Proyecto Final SC-701</p>
+        </div>
+    </footer>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="confirm-title">Confirmar acción</h3>
+            <p id="confirm-message">¿Estás seguro de realizar esta acción?</p>
+            <div class="modal-actions">
+                <button id="confirm-yes" class="btn btn-primary">Confirmar</button>
+                <button id="confirm-no" class="btn btn-secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alert-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="alert-title">Información</h3>
+            <p id="alert-message">Mensaje de información</p>
+            <div class="modal-actions">
+                <button id="alert-ok" class="btn btn-primary">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Cargando...</p>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/players.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

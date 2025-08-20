@@ -1,0 +1,12 @@
+# Node
+node_modules/
+*.log
+
+# Entorno
+.env
+.env.local
+
+# SQLite
+backend/connect4.db
+*.sqlite
+*.sqlite-journal
